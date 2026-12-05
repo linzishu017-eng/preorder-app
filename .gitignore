@@ -1,6 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
 local-data/
 backups/
-.env*
 *.key
 credentials.json
-node_modules/
+frontend/dist/
+coverage/
+test-results/
+playwright-report/
+temp/
+cache/

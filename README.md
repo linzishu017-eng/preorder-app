@@ -27,6 +27,19 @@ Windows x64 only. Tested on the maintainer's Windows machine in an isolated pack
 
 ## Source and license
 
-Download `preorder-app-source-0.1.0.zip` from Releases for the application source, migrations, tests and packaging scripts. The application is MIT licensed (see LICENSE). Bundled third-party components retain their own licenses; the portable package includes a component inventory and runtime license.
+The full application source is now available directly in this repository: `frontend/`, `src/`, `prisma/`, `scripts/`, `packaging/`, `test/` and `docs/`. Clone the repository or use Code → Download ZIP. The historical preview source archive remains available under Releases. The application is MIT licensed (see LICENSE). Bundled third-party components retain their own licenses; the portable package includes a component inventory and runtime license.
 
 Checksums are published with the release. The ZIP contains a per-file release manifest. Normal user data and backups are never intended for this public repository.
+
+## Repository structure and development
+
+- `frontend/src`: React interface and eight language catalogs.
+- `src`: Express API, authorization, ledger and inventory logic.
+- `prisma`: schema, migrations and restricted database roles.
+- `scripts`: development servers, database and backup tools.
+- `packaging`: Windows portable launcher, build scripts and smoke tests.
+- `test`: regression and native database tests.
+- `docs`: OpenAPI contract, architecture and historical validation notes.
+- `design-references`: vendored MIT design references with upstream attribution.
+
+Install dependencies with `npm ci`; build with `npm run build`; run isolated regressions with `npm test`. For a ready-to-run desktop experience, use the Windows release ZIP. The historical developer/native backup tools retain the original Z-drive workspace convention; see docs before running migration or restore commands. No previous installation data is supplied. `runtime-compat.json` is intentionally empty: private rollback binaries are not distributed. `.env.example` contains placeholders only.

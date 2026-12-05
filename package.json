@@ -1,0 +1,65 @@
+{
+  "name": "preorder-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.12 || >=24.0"
+  },
+  "scripts": {
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "dev:local": "node scripts/dev-local.mjs",
+    "test": "node --test test/database.test.mjs test/api.test.mjs test/api-client.test.mjs test/local.test.mjs test/lifecycle.test.mjs test/run-helper.test.mjs test/features.test.mjs test/seller-summary.test.mjs test/reports.test.mjs test/wishlist.test.mjs test/account-deletion.test.mjs test/local-backup.test.mjs test/local-startup.test.mjs test/session-boundary.test.mjs test/dev-files.test.mjs test/i18n.test.mjs test/workflow-tools.test.mjs test/shutdown-backup.test.mjs",
+    "test:native": "node --test test/native.test.mjs",
+    "dev:web": "vite --config frontend/vite.config.mjs",
+    "build": "vite build --config frontend/vite.config.mjs",
+    "dev": "node scripts/postgres-local.mjs",
+    "dev:pglite": "node scripts/dev.mjs",
+    "postgres:setup": "node scripts/postgres-local.mjs setup",
+    "postgres:check": "node scripts/postgres-local.mjs --check",
+    "test:migration": "node --test test/postgres-migration.test.mjs",
+    "backup:postgres": "node scripts/postgres-backup.mjs create",
+    "backup:verify": "node scripts/postgres-backup.mjs verify",
+    "restore:postgres": "node scripts/postgres-backup.mjs restore",
+    "postgres:use": "node scripts/postgres-backup.mjs use",
+    "test:backup:postgres": "node --test test/postgres-backup.test.mjs",
+    "backup:local": "node scripts/local-backup.mjs create",
+    "restore:local": "node scripts/local-backup.mjs restore"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "bcryptjs": "^3.0.3",
+    "busboy": "^1.6.0",
+    "express": "^5.2.1",
+    "jose": "^6.2.12",
+    "lucide-react": "^1.48.0",
+    "pdf-lib": "^1.17.1",
+    "pg": "^8.23.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "read-excel-file": "^9.3.20",
+    "sharp": "^0.35.4",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
+    "@playwright/test": "^1.63.0",
+    "@prisma/client": "7.10.1",
+    "@vitejs/plugin-react": "^6.1.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "embedded-postgres": "18.7.0-beta.19",
+    "prisma": "7.10.1",
+    "vite": "^8.3.1"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
+  }
+}

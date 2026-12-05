@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Start website and local API", "type": "npm", "script": "dev", "problemMatcher": [] },
+    { "label": "Build website", "type": "npm", "script": "build", "problemMatcher": [] },
+    { "label": "Start local API", "type": "npm", "script": "dev:local", "problemMatcher": [] },
+    { "label": "Run API and database tests", "type": "npm", "script": "test", "problemMatcher": [] },
+    { "label": "Run native PostgreSQL concurrency tests", "type": "npm", "script": "test:native", "problemMatcher": [] },
+    { "label": "Validate Prisma schema", "type": "npm", "script": "db:validate", "problemMatcher": [] },
+    { "label": "Generate Prisma client", "type": "npm", "script": "db:generate", "problemMatcher": [] }
+  ]
+}

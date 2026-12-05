@@ -1,0 +1,12 @@
+{
+  "folders": [{"path": "."}],
+  "settings": {
+    "files.exclude": {"**/node_modules": true},
+    "search.exclude": {"**/.env*": true},
+    "terminal.integrated.env.windows": {
+      "TEMP": "Z:\\下载\\GPT\\Preorder-Payment-Tracker\\temp",
+      "TMP": "Z:\\下载\\GPT\\Preorder-Payment-Tracker\\temp",
+      "npm_config_cache": "Z:\\下载\\GPT\\Preorder-Payment-Tracker\\cache\\npm"
+    }
+  }
+}

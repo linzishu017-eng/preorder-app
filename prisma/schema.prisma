@@ -1,0 +1,546 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Currency {
+  MYR
+  USD
+  CNY
+  SGD
+  GBP
+  EUR
+}
+
+enum OrderLifecycle {
+  ACTIVE
+  CANCELLED
+}
+
+enum GoodsStatus {
+  PREORDERED
+  WAITING_PRODUCTION
+  WAITING_MERCHANT_ARRIVAL
+  MERCHANT_RECEIVED
+  WAITING_SHIPMENT
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+}
+
+enum PaymentDirection {
+  PAYMENT
+  REFUND
+}
+
+enum PaymentType {
+  DEPOSIT
+  ADDITIONAL
+  FINAL
+  REFUND
+}
+
+enum PaymentMethod {
+  BANK_TRANSFER
+  CREDIT_CARD
+  CASH
+  DUITNOW
+  TOUCH_N_GO
+  PAYPAL
+  OTHER
+}
+
+enum ShipmentStatus {
+  NOT_SHIPPED
+  PREPARING
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+}
+
+enum OwnershipStatus {
+  INCOMING
+  IN_STOCK
+  SOLD
+  TRANSFERRED
+  CANCELLED
+}
+
+enum ItemCondition {
+  NEW
+  OPENED
+  DAMAGED
+  USED
+  OTHER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum NotificationKind {
+  PAYMENT_DUE_SOON
+  PAYMENT_DUE_TODAY
+  PAYMENT_OVERDUE
+  MERCHANT_ARRIVAL_SOON
+  SHIPMENT_DELIVERY_SOON
+}
+
+model AccountFileCleanup {
+  storage_key String @id
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  @@map("account_file_cleanup")
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email_normalized String @unique @db.VarChar(254)
+  password_hash String
+  display_name String @db.VarChar(100)
+  default_currency Currency @default(MYR)
+  time_zone String @default("Asia/Kuala_Lumpur") @db.VarChar(100)
+  date_format String @default("YYYY-MM-DD") @db.VarChar(20)
+  email_verified_at DateTime? @db.Timestamptz(3)
+  deletion_requested_at DateTime? @db.Timestamptz(3)
+  deletion_due_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  AuthSession_owner_rows AuthSession[] @relation("AuthSession_owner")
+  PasswordResetToken_owner_rows PasswordResetToken[] @relation("PasswordResetToken_owner")
+  UserPreference_owner_rows UserPreference[] @relation("UserPreference_owner")
+  Product_owner_rows Product[] @relation("Product_owner")
+  Seller_owner_rows Seller[] @relation("Seller_owner")
+  Preorder_owner_rows Preorder[] @relation("Preorder_owner")
+  PreorderLine_owner_rows PreorderLine[] @relation("PreorderLine_owner")
+  PaymentEntry_owner_rows PaymentEntry[] @relation("PaymentEntry_owner")
+  IdempotencyRequest_owner_rows IdempotencyRequest[] @relation("IdempotencyRequest_owner")
+  Shipment_owner_rows Shipment[] @relation("Shipment_owner")
+  ShipmentLine_owner_rows ShipmentLine[] @relation("ShipmentLine_owner")
+  InventoryUnit_owner_rows InventoryUnit[] @relation("InventoryUnit_owner")
+  Sale_owner_rows Sale[] @relation("Sale_owner")
+  SaleItem_owner_rows SaleItem[] @relation("SaleItem_owner")
+  Attachment_owner_rows Attachment[] @relation("Attachment_owner")
+  WishlistItem_owner_rows WishlistItem[] @relation("WishlistItem_owner")
+  ActivityEvent_owner_rows ActivityEvent[] @relation("ActivityEvent_owner")
+  Notification_owner_rows Notification[] @relation("Notification_owner")
+  @@map("users")
+}
+
+model AuthSession {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  family_id String @db.Uuid
+  refresh_token_hash String @unique @db.VarChar(128)
+  expires_at DateTime @db.Timestamptz(3)
+  revoked_at DateTime? @db.Timestamptz(3)
+  last_used_at DateTime? @db.Timestamptz(3)
+  replaced_by_id String? @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("AuthSession_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  replacement AuthSession? @relation("AuthSession_replacement", fields: [user_id, replaced_by_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  AuthSession_replacement_rows AuthSession[] @relation("AuthSession_replacement")
+  @@index([user_id, family_id])
+  @@index([expires_at])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, replaced_by_id])
+  @@map("auth_sessions")
+}
+
+model PasswordResetToken {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  token_hash String @unique @db.VarChar(128)
+  expires_at DateTime @db.Timestamptz(3)
+  used_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("PasswordResetToken_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  @@index([expires_at])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@map("password_reset_tokens")
+}
+
+model UserPreference {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  in_app_reminders Boolean @default(true)
+  due_soon_days Int @default(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("UserPreference_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([user_id])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@map("user_preferences")
+}
+
+model Product {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  name String @db.VarChar(200)
+  brand String? @db.VarChar(200)
+  category String? @db.VarChar(200)
+  variant String? @db.VarChar(200)
+  sku String? @db.VarChar(200)
+  description String? @db.VarChar(4000)
+  notes String? @db.VarChar(4000)
+  image_attachment_id String? @db.Uuid
+  archived_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("Product_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  PreorderLine_product_rows PreorderLine[] @relation("PreorderLine_product")
+  Attachment_product_rows Attachment[] @relation("Attachment_product")
+  image_attachment Attachment? @relation("Product_image_attachment", fields: [user_id, image_attachment_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  @@index([user_id, category])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, image_attachment_id])
+  @@map("products")
+}
+
+model Seller {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  name String @db.VarChar(200)
+  platform String? @db.VarChar(200)
+  contact String? @db.VarChar(200)
+  website String? @db.VarChar(2048)
+  notes String? @db.VarChar(4000)
+  archived_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("Seller_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  Preorder_seller_rows Preorder[] @relation("Preorder_seller")
+  WishlistItem_seller_rows WishlistItem[] @relation("WishlistItem_seller")
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@map("sellers")
+}
+
+model Preorder {
+  archived_at DateTime? @db.Timestamptz(3)
+  import_key String?
+  import_hash String?
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  seller_id String @db.Uuid
+  order_number String? @db.VarChar(200)
+  currency Currency
+  order_date DateTime @db.Date
+  expected_merchant_arrival DateTime? @db.Date
+  merchant_received_on DateTime? @db.Date
+  final_payment_due_date DateTime? @db.Date
+  discount_minor BigInt @default(0)
+  purchase_shipping_minor BigInt @default(0)
+  other_purchase_fee_minor BigInt @default(0)
+  deposit_required_minor BigInt?
+  lifecycle OrderLifecycle @default(ACTIVE)
+  goods_status GoodsStatus @default(PREORDERED)
+  cancelled_on DateTime? @db.Date
+  cancelled_at DateTime? @db.Timestamptz(3)
+  cancellation_reason String? @db.VarChar(500)
+  retained_loss_minor BigInt?
+  notes String? @db.VarChar(4000)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("Preorder_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seller Seller @relation("Preorder_seller", fields: [user_id, seller_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  PreorderLine_preorder_rows PreorderLine[] @relation("PreorderLine_preorder")
+  PaymentEntry_preorder_rows PaymentEntry[] @relation("PaymentEntry_preorder")
+  Shipment_preorder_rows Shipment[] @relation("Shipment_preorder")
+  WishlistItem_converted_preorder_rows WishlistItem[] @relation("WishlistItem_converted_preorder")
+  ActivityEvent_preorder_rows ActivityEvent[] @relation("ActivityEvent_preorder")
+  Notification_preorder_rows Notification[] @relation("Notification_preorder")
+  @@index([user_id, lifecycle, final_payment_due_date])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, seller_id])
+  @@map("preorders")
+}
+
+model PreorderLine {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  preorder_id String @db.Uuid
+  product_id String @db.Uuid
+  product_name_snapshot String @db.VarChar(200)
+  variant_snapshot String? @db.VarChar(200)
+  quantity Int
+  unit_price_minor BigInt
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("PreorderLine_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  preorder Preorder @relation("PreorderLine_preorder", fields: [user_id, preorder_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  product Product @relation("PreorderLine_product", fields: [user_id, product_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  ShipmentLine_preorder_line_rows ShipmentLine[] @relation("ShipmentLine_preorder_line")
+  InventoryUnit_preorder_line_rows InventoryUnit[] @relation("InventoryUnit_preorder_line")
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, preorder_id])
+  @@index([user_id, product_id])
+  @@map("preorder_lines")
+}
+
+model PaymentEntry {
+  import_key String?
+  import_hash String?
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  preorder_id String @db.Uuid
+  direction PaymentDirection
+  payment_type PaymentType
+  amount_minor BigInt
+  paid_on DateTime @db.Date
+  method PaymentMethod
+  reference String? @db.VarChar(200)
+  notes String? @db.VarChar(4000)
+  voided_at DateTime? @db.Timestamptz(3)
+  void_reason String? @db.VarChar(500)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("PaymentEntry_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  preorder Preorder @relation("PaymentEntry_preorder", fields: [user_id, preorder_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  Attachment_payment_rows Attachment[] @relation("Attachment_payment")
+  @@index([user_id, preorder_id, paid_on])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, preorder_id])
+  @@map("payment_entries")
+}
+
+model IdempotencyRequest {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  operation String @db.VarChar(240)
+  key String @db.Uuid
+  request_hash String @db.VarChar(128)
+  response_status Int?
+  response_body Json?
+  completed_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("IdempotencyRequest_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([user_id, operation, key])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@map("idempotency_requests")
+}
+
+model Shipment {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  preorder_id String @db.Uuid
+  courier String? @db.VarChar(200)
+  tracking_number String? @db.VarChar(200)
+  status ShipmentStatus @default(PREPARING)
+  shipped_on DateTime? @db.Date
+  expected_delivery_on DateTime? @db.Date
+  actual_delivery_on DateTime? @db.Date
+  notes String? @db.VarChar(4000)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("Shipment_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  preorder Preorder @relation("Shipment_preorder", fields: [user_id, preorder_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  ShipmentLine_shipment_rows ShipmentLine[] @relation("ShipmentLine_shipment")
+  Notification_shipment_rows Notification[] @relation("Notification_shipment")
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, preorder_id])
+  @@map("shipments")
+}
+
+model ShipmentLine {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  shipment_id String @db.Uuid
+  preorder_line_id String @db.Uuid
+  quantity Int
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("ShipmentLine_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  shipment Shipment @relation("ShipmentLine_shipment", fields: [user_id, shipment_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  preorder_line PreorderLine @relation("ShipmentLine_preorder_line", fields: [user_id, preorder_line_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  InventoryUnit_shipment_line_rows InventoryUnit[] @relation("InventoryUnit_shipment_line")
+  @@unique([user_id, shipment_id, preorder_line_id])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, shipment_id])
+  @@index([user_id, preorder_line_id])
+  @@map("shipment_lines")
+}
+
+model InventoryUnit {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  preorder_line_id String @db.Uuid
+  unit_number Int
+  shipment_line_id String? @db.Uuid
+  active_sale_id String? @db.Uuid
+  received_on DateTime? @db.Date
+  condition ItemCondition?
+  ownership_status OwnershipStatus @default(INCOMING)
+  acquisition_cost_minor BigInt
+  notes String? @db.VarChar(4000)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("InventoryUnit_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  preorder_line PreorderLine @relation("InventoryUnit_preorder_line", fields: [user_id, preorder_line_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  shipment_line ShipmentLine? @relation("InventoryUnit_shipment_line", fields: [user_id, shipment_line_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  active_sale Sale? @relation("InventoryUnit_active_sale", fields: [user_id, active_sale_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  SaleItem_inventory_unit_rows SaleItem[] @relation("SaleItem_inventory_unit")
+  ActivityEvent_inventory_unit_rows ActivityEvent[] @relation("ActivityEvent_inventory_unit")
+  @@unique([user_id, preorder_line_id, unit_number])
+  @@index([user_id, ownership_status, received_on])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, preorder_line_id])
+  @@index([user_id, shipment_line_id])
+  @@index([user_id, active_sale_id])
+  @@map("inventory_units")
+}
+
+model Sale {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  currency Currency
+  sale_date DateTime @db.Date
+  platform String? @db.VarChar(200)
+  buyer String? @db.VarChar(200)
+  sale_price_minor BigInt
+  selling_fee_minor BigInt @default(0)
+  shipping_fee_minor BigInt @default(0)
+  other_cost_minor BigInt @default(0)
+  notes String? @db.VarChar(4000)
+  voided_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  InventoryUnit_active_sale_rows InventoryUnit[] @relation("InventoryUnit_active_sale")
+  owner User @relation("Sale_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  SaleItem_sale_rows SaleItem[] @relation("SaleItem_sale")
+  ActivityEvent_sale_rows ActivityEvent[] @relation("ActivityEvent_sale")
+  @@index([user_id, sale_date])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@map("sales")
+}
+
+model SaleItem {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  sale_id String @db.Uuid
+  inventory_unit_id String @db.Uuid
+  acquisition_cost_snapshot_minor BigInt
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("SaleItem_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sale Sale @relation("SaleItem_sale", fields: [user_id, sale_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  inventory_unit InventoryUnit @relation("SaleItem_inventory_unit", fields: [user_id, inventory_unit_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([user_id, sale_id, inventory_unit_id])
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, sale_id])
+  @@index([user_id, inventory_unit_id])
+  @@map("sale_items")
+}
+
+model Attachment {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  storage_key String @unique @db.VarChar(1024)
+  original_filename String @db.VarChar(255)
+  mime_type String @db.VarChar(100)
+  size_bytes Int
+  product_id String? @db.Uuid
+  payment_entry_id String? @db.Uuid
+  deleted_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("Attachment_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  product Product? @relation("Attachment_product", fields: [user_id, product_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  payment PaymentEntry? @relation("Attachment_payment", fields: [user_id, payment_entry_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  Product_image_attachment_rows Product[] @relation("Product_image_attachment")
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, product_id])
+  @@index([user_id, payment_entry_id])
+  @@map("attachments")
+}
+
+model WishlistItem {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  name String @db.VarChar(200)
+  brand String? @db.VarChar(200)
+  expected_price_minor BigInt?
+  currency Currency
+  expected_release_on DateTime? @db.Date
+  seller_id String? @db.Uuid
+  priority Priority @default(MEDIUM)
+  notes String? @db.VarChar(4000)
+  converted_preorder_id String? @db.Uuid
+  archived_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  updated_at DateTime @updatedAt @db.Timestamptz(3)
+  version Int @default(1)
+  owner User @relation("WishlistItem_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  seller Seller? @relation("WishlistItem_seller", fields: [user_id, seller_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  converted_preorder Preorder? @relation("WishlistItem_converted_preorder", fields: [user_id, converted_preorder_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, seller_id])
+  @@index([user_id, converted_preorder_id])
+  @@map("wishlist_items")
+}
+
+model ActivityEvent {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  preorder_id String? @db.Uuid
+  inventory_unit_id String? @db.Uuid
+  sale_id String? @db.Uuid
+  event_type String @db.VarChar(80)
+  occurred_at DateTime @default(now()) @db.Timestamptz(3)
+  safe_details Json
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("ActivityEvent_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  preorder Preorder? @relation("ActivityEvent_preorder", fields: [user_id, preorder_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  inventory_unit InventoryUnit? @relation("ActivityEvent_inventory_unit", fields: [user_id, inventory_unit_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  sale Sale? @relation("ActivityEvent_sale", fields: [user_id, sale_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, preorder_id])
+  @@index([user_id, inventory_unit_id])
+  @@index([user_id, sale_id])
+  @@map("activity_events")
+}
+
+model Notification {
+  id String @id @default(uuid()) @db.Uuid
+  user_id String @db.Uuid
+  preorder_id String? @db.Uuid
+  shipment_id String? @db.Uuid
+  kind NotificationKind
+  scheduled_for DateTime @db.Date
+  read_at DateTime? @db.Timestamptz(3)
+  resolved_at DateTime? @db.Timestamptz(3)
+  created_at DateTime @default(now()) @db.Timestamptz(3)
+  owner User @relation("Notification_owner", fields: [user_id], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  preorder Preorder? @relation("Notification_preorder", fields: [user_id, preorder_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  shipment Shipment? @relation("Notification_shipment", fields: [user_id, shipment_id], references: [user_id, id], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([user_id, id])
+  @@index([user_id, created_at, id])
+  @@index([user_id, preorder_id])
+  @@index([user_id, shipment_id])
+  @@map("notifications")
+}
