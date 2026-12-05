@@ -1,0 +1,6 @@
+local-data/
+backups/
+.env*
+*.key
+credentials.json
+node_modules/
