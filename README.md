@@ -2,7 +2,7 @@
 
 A local Windows app for preorders, payments, inventory and resale tracking. MIT licensed.
 
-## Download / 下载
+## Download 
 
 Open [Releases](https://github.com/linzishu017-eng/preorder-app/releases) and download **Preorder-Tracker-Windows-x64-0.1.0.zip** from the Windows preview release. Do not download GitHub's automatically generated "Source code" ZIP if you want the ready-to-run app.
 
@@ -11,7 +11,7 @@ Open [Releases](https://github.com/linzishu017-eng/preorder-app/releases) and do
 3. The browser opens http://localhost:5180. Register your own account.
 4. When finished, press **Enter** in the startup window and wait for **Automatic backup verified** before closing it.
 
-下载 Windows ZIP，完整解压后双击 **Start.cmd**。首次运行会创建空白数据库，请注册自己的账号。结束时在启动窗口按一次回车，等待备份校验完成再关闭。
+
 
 ## Features
 
