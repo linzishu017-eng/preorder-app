@@ -1,52 +1,5 @@
 # Preorder Payment & Inventory Tracker
 
-A local-first Windows workspace for collectors and individuals who want to keep preorders, payments, inventory and resale records together.
-
-Track the full journey: **Preorder → Payment → Receipt → Inventory → Sale**. See what is still on the way, how much remains to be paid, what you currently own, and the profit or loss on items you have sold.
-
-## Why use it?
-
-- **One connected workflow:** keep products, sellers, preorder lines, payment records, received items and sales linked, instead of maintaining separate spreadsheets.
-- **Clear payment history:** record deposits, additional payments, refunds and corrections. Outstanding balances are calculated from the records; overpayments remain visible as negative balances.
-- **Inventory that follows each item:** confirm full or partial receipt, track owned units, and record sales with item costs and selling fees to calculate realized profit.
-- **Useful day-to-day tools:** batch receipt and order archiving, saved filters, product thumbnails and image previews, a wishlist, reminders and an in-app guide.
-- **Reports and data portability:** review monthly spending, sales revenue and profit trends by currency; export CSV reports or preview CSV/Excel imports and check duplicates before committing.
-- **Private local storage:** the application and PostgreSQL database run on your computer. Each account sees its own business records. Normal shutdown creates a verified local backup.
-- **Eight interface languages:** English, Simplified Chinese, French, Japanese, Korean, Spanish, Portuguese and Arabic, including right-to-left Arabic layout.
-- **Easy Windows startup:** extract the portable ZIP and double-click `Start.cmd`. Node.js and PostgreSQL are included.
-- **MIT open source:** inspect, modify, redistribute or use the application commercially under the MIT license.
-
-Amounts remain separated by currency; this is a record-keeping tool and does not process payments. Local account isolation does not encrypt files against someone who has access to your Windows account or disk. Email delivery, cloud synchronization and automatic updates are not configured in this preview.
-
-## 项目介绍
-
-这是一个面向收藏者和个人使用的**预购付款与库存管理工具**，将「预购 → 付款 → 收货 → 库存 → 出售」串成完整流程，方便查看还有哪些商品没到货、还需付多少钱、目前持有哪些商品，以及出售后的实际盈亏。
-
-主要特点：
-
-- **订单与付款关联**：统一记录商家、商品、订金、补款、退款和更正历史，自动计算余额，超额付款也能保留记录。
-- **从收货到出售**：支持分批收货、逐件库存追踪，以及根据商品成本和销售费用计算已实现利润。
-- **减少重复操作**：提供批量收货、订单归档、常用筛选条件、商品图片、愿望清单、提醒和使用帮助。
-- **方便整理旧数据**：CSV／Excel 导入前可预览和检查重复；报表支持 CSV 导出，趋势按币种分别展示。
-- **本机保存数据**：内置 PostgreSQL，账号之间隔离业务记录，正常关闭后自动生成并校验备份。
-- **八种界面语言**：支持英文、简体中文、法语、日语、韩语、西班牙语、葡萄牙语和阿拉伯语。
-- **解压双击启动**：Windows 运行包已包含运行环境，无需安装开发工具。
-- **MIT 开源许可**：允许查看、修改、再分发和商用。
-
-本项目用于记录付款，不实际转账或收款。当前为 Windows x64 本机预览版，未配置邮件发送、云同步或自动更新。
-
-## Built with a four-agent development team
-
-This project was developed with a four-agent development team, supporting requirements planning, implementation, testing and review. Work was checked through automated tests and isolated database and browser validation.
-
-This describes how the project was developed. The distributed tracker runs as a local application; using its order, payment and inventory features does not require an LLM service or an OpenAI API key. The separate AI development-team tooling is not part of this application repository.
-
-## 四 Agent 协同开发
-
-本项目使用此前搭建的**四个 Agent 开发团队协同开发**，辅助完成需求规划、功能实现、测试与审查，并结合自动化测试、隔离数据库验证和浏览器检查推进开发。
-
-这是项目的开发方式。发布的软件在本机运行，日常管理订单、付款和库存无需调用大模型，也无需提供 OpenAI API Key。独立的 AI 开发团队工具不包含在本应用仓库中。
-
 ## Download and start on Windows
 
 **[Download the Windows ready-to-run ZIP](https://github.com/linzishu017-eng/preorder-app/releases/download/v0.1.0-windows-preview/Preorder-Tracker-Windows-x64-0.1.0.zip)** · [Release page and checksums](https://github.com/linzishu017-eng/preorder-app/releases/tag/v0.1.0-windows-preview)
