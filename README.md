@@ -16,17 +16,6 @@ No Node.js or PostgreSQL installation, terminal commands, or OpenAI API key is r
 
 **Which ZIP should I choose?** For double-click use, download the **Windows-x64** ZIP linked above. **Code → Download ZIP**, **Source code (zip)** and **preorder-app-source-0.1.0.zip** contain source for developers and are not the ready-to-run Windows package.
 
-### 下载和双击启动（中文）
-
-1. 点击上方 **Download the Windows ready-to-run ZIP**，或进入发行页面，在 **Assets** 中下载 **Preorder-Tracker-Windows-x64-0.1.0.zip**。
-2. 右键 ZIP，选择 **全部解压 / Extract All**，将整个压缩包解压到可写入的本机文件夹。不要直接在压缩包内运行。
-3. 打开解压后的文件夹，双击 **Start.cmd**。无需安装 Node.js、PostgreSQL，也无需 API Key。
-4. 保持启动窗口打开。首次启动会创建空白数据库，可能需要等待约一分钟。浏览器会自动打开 **http://localhost:5180**；如果没有自动打开，等窗口显示 **READY** 后手动访问该网址。
-5. 点击 **Create an account** 注册自己的账号，即可开始使用。登录页的 **Language** 可切换中文等界面语言。
-6. 使用结束后，在启动窗口按一次 **回车**，等出现 **Automatic backup verified** 再关闭窗口。只关闭浏览器不会停止程序。
-
-要双击使用，请下载上述 **Windows-x64** 运行包；仓库的 **Code → Download ZIP** 和 **Source code** 是开发源码。
-
 ### If startup does not work
 
 - Use **Windows x64** and extract every file; keep the bundled folders together.
