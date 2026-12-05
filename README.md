@@ -35,6 +35,18 @@ Amounts remain separated by currency; this is a record-keeping tool and does not
 
 本项目用于记录付款，不实际转账或收款。当前为 Windows x64 本机预览版，未配置邮件发送、云同步或自动更新。
 
+## Built with multi-agent collaboration
+
+Development used multi-agent collaboration to support requirements planning, implementation, testing and review. Work was checked through automated tests and isolated database and browser validation.
+
+This describes how the project was developed. The distributed tracker runs as a local application; using its order, payment and inventory features does not require an LLM service or an OpenAI API key. The separate AI development-team tooling is not part of this application repository.
+
+## 多 Agent 协作开发
+
+本项目在开发过程中使用了**多 Agent 协作**，辅助完成需求规划、功能实现、测试与审查，并结合自动化测试、隔离数据库验证和浏览器检查推进开发。
+
+这是项目的开发方式。发布的软件在本机运行，日常管理订单、付款和库存无需调用大模型，也无需提供 OpenAI API Key。独立的 AI 开发团队工具不包含在本应用仓库中。
+
 ## Download and start on Windows
 
 **[Download the Windows ready-to-run ZIP](https://github.com/linzishu017-eng/preorder-app/releases/download/v0.1.0-windows-preview/Preorder-Tracker-Windows-x64-0.1.0.zip)** · [Release page and checksums](https://github.com/linzishu017-eng/preorder-app/releases/tag/v0.1.0-windows-preview)
